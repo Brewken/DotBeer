@@ -59,4 +59,4 @@ Note that `neutral` being `true` implies all the other `producing_xxx_toxin` pro
 
 ---
 
-Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.2.0) on 2026-11-25 at 14:46:14+0100.
+Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.2.0) on 2026-12-05 at 14:55:52+0100.

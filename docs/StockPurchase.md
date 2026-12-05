@@ -149,4 +149,4 @@ Note that `amount_ordered`, `amount_received` and the `amount_used` of each of t
 
 ---
 
-Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.2.0) on 2026-11-25 at 14:46:14+0100.
+Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.2.0) on 2026-12-05 at 14:55:52+0100.
