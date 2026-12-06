@@ -37,7 +37,7 @@ The information stored in a beer recipe.
 | final_gravity |  | [Measurement::Gravity](./Measurement.md#gravity) |  | The expected gravity of beer at the end of fermentation.  Comments about `original_gravity` apply equally here. |
 | alcohol_by_volume |  | [Measurement::PercentageSimple](./Measurement.md#percentagesimple) |  | The expected alcohol by volume of the finished beer, typically calculated from `original_gravity` and `final_gravity`.  Comments about `original_gravity` apply equally here.  (Measured values for an actual brew of the recipe go in its brew log.) |
 | ibu_estimate |  | [Measurement::Bitterness](./Measurement.md#bitterness) |  | Estimated bitterness of finished beer. |
-| ibu_estimate_formula |  | Enum:<br>&nbsp;∙ `Tinseth`<br>&nbsp;∙ `Rager`<br>&nbsp;∙ `Noonan`<br>&nbsp;∙ `mIBU`<br>&nbsp;∙ `Garetz`<br>&nbsp;∙ `SMPH`<br>&nbsp;∙ `Daniel`<br>&nbsp;∙ `other` |  | Used to differentiate which IBU formula is being used in a recipe. |
+| ibu_estimate_formula |  | Enum:<br>&nbsp;∙ `Tinseth`<br>&nbsp;∙ `Rager`<br>&nbsp;∙ `Noonan`<br>&nbsp;∙ `mIBU`<br>&nbsp;∙ `Garetz`<br>&nbsp;∙ `SMPH`<br>&nbsp;∙ `Daniels`<br>&nbsp;∙ `Mosher`<br>&nbsp;∙ `Burch`<br>&nbsp;∙ `other` |  | Used to differentiate which IBU formula is being used in a recipe. |
 | color_estimate |  | [Measurement::Color](./Measurement.md#color) |  | The color of the finished beer, using SRM or EBC. |
 | beer_pH |  | [Measurement::Acidity](./Measurement.md#acidity) |  | The final beer pH at the end of fermentation. |
 | carbonation |  | [Measurement::Carbonation](./Measurement.md#carbonation) |  | The final carbonation of the beer when packaged or served. |
@@ -194,4 +194,4 @@ Record of a "brewday", ie of an individual brew of a recipe.  Note that:<br> •
 
 ---
 
-Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.2.0) on 2026-12-05 at 14:55:52+0100.
+Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.2.0) on 2026-12-06 at 09:14:31+0100.
