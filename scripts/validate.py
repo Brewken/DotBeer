@@ -432,18 +432,53 @@ def version_tuple(version: str) -> tuple[int, ...]:
     return tuple(int(part) for part in version.split("."))
 
 
-def load_since_fields(registry: referencing.Registry, schema_version: str) -> tuple[dict[str, str], list[str]]:
+@dataclass
+class SinceFields:
     """
-    Returns a map from the name of each property that has an "x-since" annotation to the version of the schema in which
-    it was added, plus a list of any problems with the "x-since" annotations.
+    Tells us, for a field in a dotBeer file, in which version of the schema it was added (per its "x-since" annotation).
+
+    Most property names have the same x-since wherever they are declared (eg "locked" is declared in Mash, Boil and
+    Fermentation, all with x-since 1.1.0), so we can key on property name alone.  However, some names have different
+    x-since annotations in different places (eg "year" was in Hop from the start, but was only added to StockPurchaseHop
+    in 1.3.0).  For those, we look up the schema that applies at the place in the file where the field is used.
+    """
+    by_name: dict[str, str]  # Property name -> x-since, for names with the same x-since everywhere they are declared
+    mixed_names: set[str]    # Property names with different x-since annotations in different places
+    registry: referencing.Registry
+    root_schema: dict[str, Any]
+
+    def since_for(self, path: str, key: str) -> str | None:
+        """
+        Returns the x-since for field `key` of the object at `path` (a JSON Pointer in a dotBeer file, eg
+        "/DotBeer/hop_stock_purchases/0"), or None if the field has been there since 1.0.0.
+        """
+        if key in self.by_name:
+            return self.by_name[key]
+        if key not in self.mixed_names:
+            return None
+        #
+        # Turn the path into a pattern that schema_for_pointer understands (eg "/DotBeer/hop_stock_purchases/*").
+        # NB: As noted on schema_for_pointer, this does not look inside "allOf" etc, so this only works where the
+        # property is declared directly in the "properties" of the schema that applies at that place in the file.
+        # (load_since_fields checks this is the case.)
+        #
+        pattern = "/" + "/".join("*" if token.isdigit() else token for token in split_json_pointer(path))
+        node = schema_for_pointer(self.registry, self.root_schema, pattern)
+        prop_schema = node.get("properties", {}).get(key) if isinstance(node, dict) else None
+        return prop_schema.get("x-since") if isinstance(prop_schema, dict) else None
+
+
+def load_since_fields(registry: referencing.Registry,
+                      root_schema: dict[str, Any],
+                      schema_version: str) -> tuple[SinceFields, list[str]]:
+    """
+    Returns a SinceFields object for working out in which version of the schema each field was added, plus a list of any
+    problems with the "x-since" annotations.
 
     "x-since" is our own keyword: it says in which version of the schema a property was added, eg "x-since": "1.1.0".
     (It is not needed for properties that have been there since 1.0.0.)
 
-    NB: As with x-refers-to, we key on property name alone, so if a property name has an x-since annotation, every
-    declaration of that property name must have the same x-since.  (Eg "locked" is declared in Mash, Boil and
-    Fermentation.)  If we ever need different values for the same name, we'd need to track where in the file each schema
-    applies, which is a lot more work.
+    See SinceFields for how we handle a property name that has different x-since annotations in different places.
     """
     schema_uris = sorted(uri for uri in registry
                          if isinstance(registry.contents(uri), dict) and registry.contents(uri).get("$id") == uri)
@@ -464,17 +499,43 @@ def load_since_fields(registry: referencing.Registry, schema_version: str) -> tu
             declarations.setdefault(name, []).append((since, where))
 
     fields: dict[str, str] = {}
+    mixed_names: set[str] = set()
     for name, decls in sorted(declarations.items()):
         values = {since for since, _ in decls}
         if values == {None}:
             continue
         if len(values) > 1:
-            problems.append(f"property \"{name}\" has different x-since annotations in different places (which "
-                            f"validate.py does not support): " +
-                            "; ".join(f"{where}: {since or 'none'}" for since, where in decls))
+            mixed_names.add(name)
             continue
         fields[name] = next(iter(values))
-    return fields, problems
+
+    #
+    # For a name with different x-since annotations in different places, SinceFields.since_for has to find the
+    # declaration that applies at each place in the file.  It can only do this for a declaration that is reachable from
+    # a top-level array of the root schema (following "$ref", "properties" and "items", but not "allOf" etc).  So we
+    # check here that every such declaration with an x-since is reachable that way.
+    #
+    reachable: set[tuple[int, str]] = set()  # (id of schema node, property name)
+    def collect_reachable(node: Any, resolver: Any, depth: int = 0) -> None:
+        node, resolver = deref(node, resolver)
+        if not isinstance(node, dict) or depth > 20:
+            return
+        for name, prop_schema in node.get("properties", {}).items():
+            if name in mixed_names:
+                reachable.add((id(prop_schema), name))
+            collect_reachable(prop_schema, resolver, depth + 1)
+        if node.get("type") == "array" and "items" in node:
+            collect_reachable(node["items"], resolver, depth + 1)
+    collect_reachable(root_schema, registry.resolver(base_uri=root_schema["$id"]))
+    for uri in schema_uris:
+        file_name = uri.rsplit("/", 1)[-1]
+        for pointer, name, prop_schema in walk_properties(registry.contents(uri)):
+            if name in mixed_names and isinstance(prop_schema, dict) and prop_schema.get("x-since") is not None and \
+               (id(prop_schema), name) not in reachable:
+                problems.append(f"{file_name}{pointer}: property \"{name}\" has different x-since annotations in "
+                                f"different places, so this declaration needs to be reachable from the root schema "
+                                f"without going through allOf etc (which validate.py does not support)")
+    return SinceFields(fields, mixed_names, registry, root_schema), problems
 
 
 def walk_formats(node: Any, pointer: str = "") -> Iterator[tuple[str, str]]:
@@ -927,7 +988,7 @@ def check_stock_purchases(root: dict, result: Result) -> None:
                     )
 
 
-def check_since(root: dict, since_fields: dict[str, str], result: Result) -> None:
+def check_since(root: dict, since_fields: SinceFields, result: Result) -> None:
     """
     Warns about any field that was added (per its x-since annotation) in a later version of the schema than the file's
     version.  This is only a warning because the file is valid against the current schema, but a strict reader that
@@ -940,13 +1001,13 @@ def check_since(root: dict, since_fields: dict[str, str], result: Result) -> Non
         if not isinstance(obj, dict):
             continue
         for key in obj:
-            since = since_fields.get(key)
+            since = since_fields.since_for(path, key)
             if since is not None and version_tuple(since) > version_tuple(file_version):
                 result.warnings.append(f"{path}/{key}: field was added in version {since} of the schema, but the "
                                        f"file is version {file_version}")
 
 
-def semantic_checks(document: Any, reference_fields: dict[str, str], since_fields: dict[str, str],
+def semantic_checks(document: Any, reference_fields: dict[str, str], since_fields: SinceFields,
                     declared_names: set[str], result: Result) -> None:
     root = document.get("DotBeer") if isinstance(document, dict) else None
     if not isinstance(root, dict):
@@ -966,7 +1027,7 @@ def semantic_checks(document: Any, reference_fields: dict[str, str], since_field
 # Driver
 #=======================================================================================================================
 def validate_file(path: Path, validator: jsonschema.protocols.Validator, schema_version: str,
-                  reference_fields: dict[str, str], since_fields: dict[str, str],
+                  reference_fields: dict[str, str], since_fields: SinceFields,
                   declared_names: set[str]) -> Result:
     result = Result()
     try:
@@ -1042,7 +1103,7 @@ def main() -> int:
             print(f"    {problem}")
         return 2
 
-    since_fields, since_problems = load_since_fields(registry, schema_version)
+    since_fields, since_problems = load_since_fields(registry, root_schema, schema_version)
     if since_problems:
         print("SCHEMA ERROR: problems with x-since annotations:")
         for problem in since_problems:

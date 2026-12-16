@@ -152,6 +152,8 @@
         "note": "Sack damaged in transit; supplier refunded the difference",
         "amount_ordered": { "unit": "kg", "value": 25.0 },
         "amount_received": { "unit": "kg", "value": 23.5 },
+        // This batch was a bit darker than the maltster's typical figure on the fermentable
+        "color": { "unit": "EBC", "value": 6.5 },
         "purchase_price": { "iso_alphabetic_code": "EUR", "amount": 52.00 },
         "purchase_tax": { "iso_alphabetic_code": "EUR", "amount": 10.40 },
         "shipping_cost": { "iso_alphabetic_code": "EUR", "amount": 12.90 },
@@ -187,6 +189,10 @@
         "supplier": "Online Brew Supplies",
         "amount_ordered": { "unit": "g", "value": 100 },
         "amount_received": { "unit": "g", "value": 100 },
+        // Per-batch details, which take precedence over the (more generic) hop record
+        "year": "2025",
+        "alpha_acid": { "unit": "%", "value": 6.8 },
+        "form": "pellet",
         "purchase_price": { "iso_alphabetic_code": "EUR", "amount": 7.90 },
         "stock_uses": [
           {
