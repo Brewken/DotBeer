@@ -84,8 +84,8 @@ Note that `amount_ordered`, `amount_received` and the `amount_used` of each of t
 | Property | Required? | Type | Description |
 | -------- | --------- | ---- | ----------- |
 | culture_id | ✅ | [DotBeer::LocalId](./DotBeer.md#localid) | The Local ID of the Culture purchased.  (Obviously the culture in question must be in the "cultures" section of the same dotBeer file.) |
+| amount_received | ✅ | [Culture::CultureAmount](./Culture.md#cultureamount) | The amount actually received (which may differ from the amount ordered).  Zero means nothing has been received yet -- ie the stock has been ordered but has not yet arrived.  (A zero `amount_received` together with a `date_received` means the order arrived, or was cancelled, with nothing in it.)  NB: Before version 1.3.0, this field was optional, and a purchase needed at least one of `amount_ordered` and `amount_received`. |
 | amount_ordered |  | [Culture::CultureAmount](./Culture.md#cultureamount) | The amount ordered. |
-| amount_received |  | [Culture::CultureAmount](./Culture.md#cultureamount) | The amount actually received (which may differ from the amount ordered). |
 | stock_uses |  | array of [StockUseCulture](#stockuseculture) | What was subsequently done with this stock (eg used in a brew, lost or disposed of). |
 
 ## StockUseFermentable
@@ -103,8 +103,8 @@ Note that `amount_ordered`, `amount_received` and the `amount_used` of each of t
 | Property | Required? | Type | Since | Description |
 | -------- | --------- | ---- | ----- | ----------- |
 | fermentable_id | ✅ | [DotBeer::LocalId](./DotBeer.md#localid) |  | The Local ID of the fermentable purchased.  (Obviously the fermentable in question must be in the "fermentables" section of the same dotBeer file.) |
+| amount_received | ✅ | [Fermentable::FermentableAmount](./Fermentable.md#fermentableamount) |  | The amount actually received (which may differ from the amount ordered).  Zero means nothing has been received yet -- ie the stock has been ordered but has not yet arrived.  (A zero `amount_received` together with a `date_received` means the order arrived, or was cancelled, with nothing in it.)  NB: Before version 1.3.0, this field was optional, and a purchase needed at least one of `amount_ordered` and `amount_received`. |
 | amount_ordered |  | [Fermentable::FermentableAmount](./Fermentable.md#fermentableamount) |  | The amount ordered. |
-| amount_received |  | [Fermentable::FermentableAmount](./Fermentable.md#fermentableamount) |  | The amount actually received (which may differ from the amount ordered). |
 | color |  | [Measurement::Color](./Measurement.md#color) | 1.3.0 | The actual color of this batch of the fermentable, if it differs from (or is not given on) the fermentable itself.  If absent, the fermentable's `color` applies. |
 | stock_uses |  | array of [StockUseFermentable](#stockusefermentable) |  | What was subsequently done with this stock (eg used in a brew, lost or disposed of). |
 
@@ -123,8 +123,8 @@ Note that `amount_ordered`, `amount_received` and the `amount_used` of each of t
 | Property | Required? | Type | Since | Description |
 | -------- | --------- | ---- | ----- | ----------- |
 | hop_id | ✅ | [DotBeer::LocalId](./DotBeer.md#localid) |  | The Local ID of the hop purchased.  (Obviously the hop in question must be in the "hops" section of the same dotBeer file.) |
+| amount_received | ✅ | [Hop::HopAmount](./Hop.md#hopamount) |  | The amount actually received (which may differ from the amount ordered).  Zero means nothing has been received yet -- ie the stock has been ordered but has not yet arrived.  (A zero `amount_received` together with a `date_received` means the order arrived, or was cancelled, with nothing in it.)  NB: Before version 1.3.0, this field was optional, and a purchase needed at least one of `amount_ordered` and `amount_received`. |
 | amount_ordered |  | [Hop::HopAmount](./Hop.md#hopamount) |  | The amount ordered. |
-| amount_received |  | [Hop::HopAmount](./Hop.md#hopamount) |  | The amount actually received (which may differ from the amount ordered). |
 | year |  | string | 1.3.0 | Harvest year of this batch of hops.  If absent, the hop's `year` (if any) applies.  (As for the hop, this is intentionally a string rather than a number.) |
 | alpha_acid |  | [Measurement::PercentageSimple](./Measurement.md#percentagesimple) | 1.3.0 | The actual alpha acid content of this batch of hops.  If absent, the hop's `alpha_acid` applies. |
 | form |  | [Hop](./Hop.md) | 1.3.0 | The physical form of this batch of hops.  If absent, the hop's `form` (if any) applies. |
@@ -145,12 +145,12 @@ Note that `amount_ordered`, `amount_received` and the `amount_used` of each of t
 | Property | Required? | Type | Description |
 | -------- | --------- | ---- | ----------- |
 | misc_id | ✅ | [DotBeer::LocalId](./DotBeer.md#localid) | The Local ID of the misc purchased.  (Obviously the misc in question must be in the "miscs" section of the same dotBeer file.) |
+| amount_received | ✅ | [Misc::MiscAmount](./Misc.md#miscamount) | The amount actually received (which may differ from the amount ordered).  Zero means nothing has been received yet -- ie the stock has been ordered but has not yet arrived.  (A zero `amount_received` together with a `date_received` means the order arrived, or was cancelled, with nothing in it.)  NB: Before version 1.3.0, this field was optional, and a purchase needed at least one of `amount_ordered` and `amount_received`. |
 | amount_ordered |  | [Misc::MiscAmount](./Misc.md#miscamount) | The amount ordered. |
-| amount_received |  | [Misc::MiscAmount](./Misc.md#miscamount) | The amount actually received (which may differ from the amount ordered). |
 | stock_uses |  | array of [StockUseMisc](#stockusemisc) | What was subsequently done with this stock (eg used in a brew, lost or disposed of). |
 
 
 
 ---
 
-Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-16 at 08:38:55+0100.
+Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-16 at 21:52:41+0100.

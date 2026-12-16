@@ -10,7 +10,7 @@
 //======================================================================================================================
 
 // Stock purchases and uses for each type of ingredient, including:
-//   • a purchase that has been ordered but not yet received (no date_received or amount_received)
+//   • a purchase that has been ordered but not yet received (no date_received, and an amount_received of zero)
 //   • a purchase recorded only when it was received (no date_ordered or amount_ordered)
 //   • a purchase where less arrived than was ordered
 //   • uses with each `reason`, some of them linked to a brew log via brew_log_id
@@ -210,12 +210,13 @@
         ]
       },
       {
-        // Ordered, but not yet arrived, so no date_received, amount_received or stock_uses
+        // Ordered, but not yet arrived, so no date_received or stock_uses, and nothing received
         "name": "Autumn hop order",
         "hop_id": "hop_cascade",
         "date_ordered": "2026-10-15",
         "supplier": "Online Brew Supplies",
         "amount_ordered": { "unit": "oz", "value": 8 },
+        "amount_received": { "unit": "oz", "value": 0 },
         "purchase_price": { "iso_alphabetic_code": "USD", "amount": 14.00 }
       }
     ],
