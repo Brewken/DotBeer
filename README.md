@@ -149,6 +149,9 @@ express (eg that local IDs are unique and that references point to objects of th
 `examples/invalid` are deliberately broken, and each one states the errors it is expected to produce.  Similarly, files
 in `examples/warnings` are valid, but contain values that `scripts/validate.py` warns are probably mistakes (eg an
 equipment default batch size that won't fit in the kettle), and each one states the warnings it is expected to produce.
+Files in `examples/old-versions` are deliberately written for an earlier version of the schema, to check that
+`scripts/validate.py` upgrades them where a later version tightened a rule (eg `amount_received` on a stock purchase
+became required in 1.3.0).
 Run
 `scripts/validate.py` with no arguments to check all the examples, or pass it your own files.  It depends on
 [`jsonschema`](https://python-jsonschema.readthedocs.io/) (version 4.18 or later) plus the `rfc3339-validator` package (`pip install "jsonschema[format-nongpl]>=4.18"`).

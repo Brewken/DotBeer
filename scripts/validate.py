@@ -66,7 +66,18 @@ Usage:
 
 Files under examples/ must also have a "version" matching the version of the schema (ie the version in the schema files'
 $ids), so that the examples get updated whenever the schema version changes.  For other files, a different version is
-only a warning, since it is perfectly normal for a file to have been written with an older version of the schema.
+only a warning, since it is perfectly normal for a file to have been written with an older version of the schema.  The
+exception is an example that is deliberately at an older version (eg to test the upgrade rules below), which must say
+so with a comment line of the form
+
+    // EXPECT-VERSION: <version>
+
+Occasionally, a new version of the schema tightens a rule in a way that would make some files written for an earlier
+version invalid (eg amount_received in a stock purchase was optional before 1.3.0, and is now required).  A reader can
+still handle such files, because there is an obvious way to upgrade them (eg, for amount_received, see the field's
+description in StockPurchase.beer.schema).  So, for a file at an earlier version than the one that made the change, we
+upgrade the file in the same way (in memory) before validating it, and give a warning for each change we make.  See
+UPGRADES below.
 
 Exit status: 0 if all files give the expected result; 1 if any do not; 2 if the schema itself is broken.
 
@@ -85,7 +96,7 @@ import sys
 import urllib.parse
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from jsonc_parser.parser import JsoncParser  # noqa: E402  (Same JSONC handling as generateDocs.py)
@@ -175,6 +186,7 @@ QUOTED_NAME_RE = re.compile(r"""'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)\"""")
 
 EXPECT_INVALID_RE = re.compile(r"^\s*//\s*EXPECT-INVALID:\s*(.+?)\s*$")
 EXPECT_WARNING_RE = re.compile(r"^\s*//\s*EXPECT-WARNING:\s*(.+?)\s*$")
+EXPECT_VERSION_RE = re.compile(r"^\s*//\s*EXPECT-VERSION:\s*(.+?)\s*$")
 
 
 @dataclass
@@ -184,6 +196,8 @@ class Result:
     # Set if the file's "version" differs from the schema version.  Kept separate from `errors` because it is handled
     # differently depending on whether the file is one of our examples (see main()).
     version_mismatch: str | None = None
+    # The file's "version", if it has one (and it's a string)
+    file_version: str | None = None
 
 
 #=======================================================================================================================
@@ -1007,6 +1021,67 @@ def check_since(root: dict, since_fields: SinceFields, result: Result) -> None:
                                        f"file is version {file_version}")
 
 
+#=======================================================================================================================
+# Upgrades of files written for earlier versions of the schema
+#=======================================================================================================================
+def upgrade_amount_received(root: dict) -> list[str]:
+    """
+    Before version 1.3.0 of the schema, a stock purchase's amount_received was optional (and a purchase needed at least
+    one of amount_ordered and amount_received).  From 1.3.0 it is required, with zero meaning "nothing received yet".
+    So, where it is missing, we set it to the amount ordered if the stock has been received (ie there is a
+    date_received), or zero (in the units of the amount ordered) if not.  This is the same as Brewken/Brewtarget do when
+    reading such a file.
+    """
+    warnings: list[str] = []
+    for section, purchases in root.items():
+        if not section.endswith("_stock_purchases") or not isinstance(purchases, list):
+            continue
+        for index, purchase in enumerate(purchases):
+            if not isinstance(purchase, dict) or "amount_received" in purchase:
+                continue
+            amount_ordered = purchase.get("amount_ordered")
+            if not isinstance(amount_ordered, dict):
+                continue  # Nothing we can do, so leave it to schema validation to complain
+            path = f"/DotBeer/{section}/{index}"
+            if "date_received" in purchase:
+                purchase["amount_received"] = dict(amount_ordered)
+                taken_to_be = f"the amount ordered ({describe_amount(amount_ordered)})"
+            else:
+                purchase["amount_received"] = {**amount_ordered, "value": 0}
+                taken_to_be = "zero (ie nothing received yet, as there is no date_received)"
+            warnings.append(f"{label(purchase, path)}: no amount_received (which was optional before version 1.3.0 of "
+                            f"the schema), so taking it to be {taken_to_be}")
+    return warnings
+
+
+@dataclass
+class Upgrade:
+    # The schema version that made the change.  The upgrade is applied to files with an earlier version.
+    version: str
+    # Updates the "DotBeer" object of a file in place, and returns a warning for each change made
+    apply: Callable[[dict], list[str]]
+
+
+#
+# Keep these in version order, so that each upgrade sees a file as it would be after the earlier ones
+#
+UPGRADES: list[Upgrade] = [
+    Upgrade("1.3.0", upgrade_amount_received),
+]
+
+
+def apply_upgrades(document: Any, result: Result) -> None:
+    root = document.get("DotBeer") if isinstance(document, dict) else None
+    if not isinstance(root, dict):
+        return  # Schema validation will complain
+    file_version = root.get("version")
+    if not isinstance(file_version, str) or not VERSION_RE.match(file_version):
+        return  # Ditto
+    for upgrade in UPGRADES:
+        if version_tuple(file_version) < version_tuple(upgrade.version):
+            result.warnings.extend(upgrade.apply(root))
+
+
 def semantic_checks(document: Any, reference_fields: dict[str, str], since_fields: SinceFields,
                     declared_names: set[str], result: Result) -> None:
     root = document.get("DotBeer") if isinstance(document, dict) else None
@@ -1035,10 +1110,13 @@ def validate_file(path: Path, validator: jsonschema.protocols.Validator, schema_
     except Exception as e:
         result.errors.append(f"cannot parse file: {e}")
         return result
+    apply_upgrades(document, result)
     result.errors.extend(schema_errors(document, validator, declared_names))
     semantic_checks(document, reference_fields, since_fields, declared_names, result)
     root = document.get("DotBeer") if isinstance(document, dict) else None
     file_version = root.get("version") if isinstance(root, dict) else None
+    if isinstance(file_version, str):
+        result.file_version = file_version
     if isinstance(file_version, str) and file_version != schema_version:  # If not a string, schema already complained
         result.version_mismatch = (f"/DotBeer/version: file is version {file_version}, but the schema is version "
                                    f"{schema_version}")
@@ -1049,10 +1127,13 @@ def is_example(path: Path) -> bool:
     return path.resolve().is_relative_to(EXAMPLES_DIR.resolve())
 
 
-def expected_results(path: Path) -> tuple[list[str], list[str]]:
-    """Reads the EXPECT-INVALID and EXPECT-WARNING lines from the comment block at the top of the file"""
+def expected_results(path: Path) -> tuple[list[str], list[str], str | None]:
+    """
+    Reads the EXPECT-INVALID, EXPECT-WARNING and EXPECT-VERSION lines from the comment block at the top of the file
+    """
     expected_errors: list[str] = []
     expected_warnings: list[str] = []
+    expected_version: str | None = None
     with open(path, encoding="utf-8") as f:
         for line in f:
             if not line.strip():
@@ -1063,7 +1144,9 @@ def expected_results(path: Path) -> tuple[list[str], list[str]]:
                 expected_errors.append(match.group(1))
             elif match := EXPECT_WARNING_RE.match(line):
                 expected_warnings.append(match.group(1))
-    return expected_errors, expected_warnings
+            elif match := EXPECT_VERSION_RE.match(line):
+                expected_version = match.group(1)
+    return expected_errors, expected_warnings, expected_version
 
 
 def collect_files(paths: list[str]) -> list[Path]:
@@ -1133,7 +1216,7 @@ def main() -> int:
     num_unexpected = 0
     for path in files:
         result = validate_file(path, validator, schema_version, reference_fields, since_fields, declared_names)
-        expectations, expected_warnings = expected_results(path)
+        expectations, expected_warnings, expected_version = expected_results(path)
         try:
             shown = path.resolve().relative_to(Path.cwd())
         except ValueError:
@@ -1160,10 +1243,16 @@ def main() -> int:
 
         #
         # A version mismatch fails an example even if the example is meant to be invalid (otherwise the "expected"
-        # errors would hide it).  For any other file, it's just a warning.
+        # errors would hide it), unless the example says it is deliberately at that version.  For any other file, it's
+        # just a warning.
         #
+        if expected_version is not None:
+            file_version = result.file_version
+            if file_version != expected_version:
+                ok = False
+                status = (f"FAIL (expected version {expected_version}, but file is version {file_version})")
         if result.version_mismatch:
-            if is_example(path):
+            if is_example(path) and expected_version is None:
                 ok = False
                 status = "FAIL (example is not at the current schema version)"
                 result.errors.insert(0, result.version_mismatch)

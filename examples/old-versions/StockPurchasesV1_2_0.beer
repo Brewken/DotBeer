@@ -1,0 +1,49 @@
+//======================================================================================================================
+// examples/old-versions/StockPurchasesV1_2_0.beer is part of dotBeer and is copyright the following authors 2026:
+//   • Matt Young <mfsy@yahoo.com>
+//
+// This Source Code Form is subject to the terms of the Mozilla Public License (MPL), version 2.0.  If a copy of the MPL
+// was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+//
+// DotBeer is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+// warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the Mozilla Public License for more details.
+//======================================================================================================================
+
+// EXPECT-VERSION: 1.2.0
+// EXPECT-WARNING: /DotBeer/hop_stock_purchases/0 ("Spring hop delivery"): no amount_received (which was optional before version 1.3.0 of the schema), so taking it to be the amount ordered (200 g)
+// EXPECT-WARNING: /DotBeer/hop_stock_purchases/1 ("Autumn hop order"): no amount_received (which was optional before version 1.3.0 of the schema), so taking it to be zero
+
+// Stock purchases as they could be written before version 1.3.0 of the schema, when amount_received was optional.
+// This is still valid, because we know how to upgrade it (see the description of amount_received in
+// StockPurchase.beer.schema), but scripts/validate.py warns about it.  The examples here are deliberately NOT at the
+// current schema version (and say so with EXPECT-VERSION).
+{
+  "DotBeer": {
+    "version": "1.2.0",
+    "output_by": "DotBeer examples (hand-written)",
+    "timestamp": "2026-12-17T10:00:00Z",
+    "hops": [
+      { "name": "Cascade", "local_id": "hop_cascade", "form": "pellet", "year": "2025", "alpha_acid": { "unit": "%", "value": 6.4 } }
+    ],
+    "hop_stock_purchases": [
+      {
+        // Received, so amount received is taken to be the amount ordered
+        "name": "Spring hop delivery",
+        "hop_id": "hop_cascade",
+        "date_ordered": "2026-03-01",
+        "date_received": "2026-03-05",
+        "amount_ordered": { "unit": "g", "value": 200 },
+        "stock_uses": [
+          { "date": "2026-04-01", "reason": "used", "amount_used": { "unit": "g", "value": 150 } }
+        ]
+      },
+      {
+        // Not yet received, so amount received is taken to be zero
+        "name": "Autumn hop order",
+        "hop_id": "hop_cascade",
+        "date_ordered": "2026-10-15",
+        "amount_ordered": { "unit": "oz", "value": 8 }
+      }
+    ]
+  }
+}
