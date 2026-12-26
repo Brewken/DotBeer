@@ -194,11 +194,11 @@ Record of a "brewday", ie of an individual brew of a recipe.  Note that:<br> •
 | measured_final_volume |  | [Measurement::Volume](./Measurement.md#volume) |  | Actual (measured) final (post-fermentation) volume |
 | computed_alcohol_by_volume |  | [Measurement::PercentageSimple](./Measurement.md#percentagesimple) |  | Actual alcohol by volume based on "original" and "final" gravity readings |
 | computed_attenuation |  | [Measurement::PercentageNoMax](./Measurement.md#percentagenomax) |  | Actual attenuation based on gravity readings |
-| computed_efficiency |  | [Measurement::PercentageSimple](./Measurement.md#percentagesimple) |  | Actual brewhouse (ie overall) efficiency based on gravity readings |
-| computed_pre_boil_efficiency |  | [Measurement::PercentageSimple](./Measurement.md#percentagesimple) |  | Actual pre-boil (aka "into boil kettle") efficiency, measuring the percentage of total available sugars that made it into the kettle |
+| computed_efficiency |  | [Measurement::PercentageNoMax](./Measurement.md#percentagenomax) |  | Actual brewhouse (ie overall) efficiency based on gravity readings.  (This can be more than 100% if, eg, there is an error in measuring gravity or volume.) |
+| computed_pre_boil_efficiency |  | [Measurement::PercentageNoMax](./Measurement.md#percentagenomax) |  | Actual pre-boil (aka "into boil kettle") efficiency, measuring the percentage of total available sugars that made it into the kettle.  (As with `computed_efficiency`, this can be more than 100%.) |
 
 
 
 ---
 
-Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-25 at 21:49:01+0100.
+Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-26 at 11:31:44+0100.

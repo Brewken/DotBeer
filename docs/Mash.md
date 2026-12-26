@@ -36,4 +36,4 @@ A mash step is an internal record used within a mash profile to denote a separat
 
 ---
 
-Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-25 at 21:49:01+0100.
+Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-26 at 11:31:44+0100.
