@@ -7,6 +7,14 @@ Each type of ingredient (Culture, Fermentable, Hop, Misc) has a corresponding st
 
 # Component Types
 
+## AssumeAlwaysOnHand
+
+True if the brewer always has enough of this ingredient on hand (eg salts for treating tap water, which they always have plenty of), so there is no need to track stock of it.  A program can then always treat the ingredient as being in stock -- eg when working out what needs to be bought to brew a recipe -- regardless of any stock purchases for it.
+
+This is about how a particular brewer manages their stock, rather than about the ingredient itself, so it is not part of what makes two ingredients the same, and it should not appear in ingredient data meant to be shared between brewers.  It is optional, and a program that supports this field should treat it as `false` if it is absent.  Programs should write it only when it is `true`.
+
+<strong>Type:</strong> `boolean`
+
 ## AmountsAllMass
 
 
@@ -153,4 +161,4 @@ Note that `amount_ordered`, `amount_received` and the `amount_used` of each of t
 
 ---
 
-Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-26 at 11:31:44+0100.
+Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-28 at 16:15:44+0100.

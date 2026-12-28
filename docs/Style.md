@@ -35,4 +35,4 @@ Range fields (`original_gravity`, `final_gravity`, `ibu`, `color`, `alcohol_by_v
 
 ---
 
-Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-26 at 11:31:44+0100.
+Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-28 at 16:15:44+0100.
