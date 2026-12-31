@@ -11,7 +11,7 @@ The information stored in a beer recipe.
 | author | ✅ | string |  | The person (or organisation) who wrote the recipe. |
 | batch_size | ✅ | [Measurement::Volume](./Measurement.md#volume) |  | The volume into the fermentation vessel. |
 | efficiency | ✅ | object |  | Stores each efficiency component. |
-| efficiency.brewhouse | ✅ | [Measurement::PercentageSimple](./Measurement.md#percentagesimple) |  | The percentage of the available sugar that makes it from the fermentables into the fermenter.  This only applies to fermentables whose sugars have to be extracted (eg grain that is mashed or steeped).  The sugar in extracts and sugars is assumed to be fully available.  So, in an extract recipe with no grain, this value has no effect. |
+| efficiency.brewhouse | ✅ | [Measurement::PercentageSimple](./Measurement.md#percentagesimple) |  | The percentage of the grain's potential sugar that ends up in the fermenter.  This allows for everything lost on the way there (eg in the mash tun and the kettle).  It only applies to fermentables whose sugars have to be extracted (eg grain that is mashed or steeped).  The sugar in extracts, sugars, honey, fruit and juice is assumed to be fully available (though some of it will be lost with any wort left behind in the kettle).  So, in an extract recipe with no grain, this value has no effect. |
 | ingredients | ✅ | object |  | All the recipe's ingredient additions.  Note that these lists are cross-references (via "local IDs") to ingredient definitions that must appear in the same file.  This saves on repetition when, eg, the same type of hop is added at more than one point.  If you are exporting one or more recipes, you must also export the full versions of their ingredients in the same file. |
 | ingredients.fermentable_additions | ✅ | array of [FermentableRecipeAddition](#fermentablerecipeaddition) |  | All the fermentable additions to the recipe |
 | ingredients.hop_additions |  | array of [HopRecipeAddition](#hoprecipeaddition) |  | All the hop additions to the recipe |
@@ -158,7 +158,7 @@ How clear the wort is when it is transferred to the fermenter, judged by eye.  C
 
 ## BrewLog
 
-Record of a "brewday", ie of an individual brew of a recipe.  Note that:<br> • Fields beginning with "expected_" are values taken from the Recipe (either directly or by calculation)<br> • Fields beginning with "measured_" are supplied by the brewer for this batch -- eg measured OG and FG<br> • Fields beginning with "computed_" are derived from values supplied by the brewer -- eg ABV calculated from measured OG and FG<br>Strictly speaking, "expected_" and "computed_" fields are not needed because they can be derived from other information.  However, we include them because (a) a recipe might have been modified after a brewday and (b) some calculations (eg alcohol by volume) might be done differently by different programs.
+Record of a "brewday", ie of an individual brew of a recipe.  Note that:<br> • Fields beginning with "expected_" are values taken from the Recipe (either directly or by calculation)<br> • Fields beginning with "measured_" are supplied by the brewer for this batch -- eg measured OG and FG<br> • Fields beginning with "computed_" are derived from values supplied by the brewer -- eg ABV calculated from measured OG and FG<br> • Fields beginning with "forecast_" are interim values, derived from what the brewer has measured so far, until there is a "measured_" value -- eg OG forecast at the start of the boil<br>Strictly speaking, "expected_", "computed_" and "forecast_" fields are not needed because they can be derived from other information.  However, we include them because (a) a recipe might have been modified after a brewday and (b) some calculations (eg alcohol by volume) might be done differently by different programs.
 
 <strong>BrewLog</strong> is a JSON object with the following properties:
 
@@ -173,7 +173,7 @@ Record of a "brewday", ie of an individual brew of a recipe.  Note that:<br> •
 | expected_final_gravity | ✅ | [Measurement::Gravity](./Measurement.md#gravity) |  | Expected (planned) final (post-fermentation) specific gravity |
 | expected_alcohol_by_volume | ✅ | [Measurement::PercentageSimple](./Measurement.md#percentagesimple) |  | Expected alcohol by volume based on the recipe OG |
 | expected_attenuation | ✅ | [Measurement::PercentageNoMax](./Measurement.md#percentagenomax) |  | Expected attenuation from the recipe |
-| expected_efficiency | ✅ | [Measurement::PercentageSimple](./Measurement.md#percentagesimple) |  | Expected brewhouse (ie overall) efficiency from the Recipe, capturing the combined impact of mash conversion, lautering, kettle losses, and transfer |
+| expected_efficiency | ✅ | [Measurement::PercentageSimple](./Measurement.md#percentagesimple) |  | Expected brewhouse efficiency from the recipe.  See `efficiency/brewhouse` in the recipe for the definition. |
 | expected_boil_off | ✅ | [Measurement::Volume](./Measurement.md#volume) |  | Expected boil-off based on the equipment profile and the length of the boil |
 | local_id |  | [DotBeer::LocalId](./DotBeer.md#localid) |  | The "local ID" that allows other objects in this file (eg stock use instances) to refer to this brew log. |
 | ferment_date |  | [Measurement::Date](./Measurement.md#date) |  | The date fermentation was deemed finished and final gravity readings were taken |
@@ -186,7 +186,7 @@ Record of a "brewday", ie of an individual brew of a recipe.  Note that:<br> •
 | expected_strike_temperature |  | [Measurement::Temperature](./Measurement.md#temperature) |  | Expected (planned) strike water temperature (ie water temperature immediately prior to adding grains at mash start) |
 | measured_strike_temperature |  | [Measurement::Temperature](./Measurement.md#temperature) |  | Actual (measured) strike water temperature (ie water temperature immediately prior to adding grains at mash start) |
 | measured_mash_final_temperature |  | [Measurement::Temperature](./Measurement.md#temperature) |  | Actual (measured) final mash temperature (before any mash out) |
-| projected_original_gravity |  | [Measurement::Gravity](./Measurement.md#gravity) | 1.3.0 | The original (post-boil, pre-fermentation) specific gravity to expect given the measured volume and gravity of the wort before the boil, and the amount of any top-up water added after it.  (Compare `expected_original_gravity`, which is from the recipe, and so does not depend on how the mash went.) |
+| forecast_original_gravity |  | [Measurement::Gravity](./Measurement.md#gravity) | 1.3.0 | The original (post-boil, pre-fermentation) specific gravity to expect given the measured volume and gravity of the wort before the boil, and the amount of any top-up water added after it.  (Compare `expected_original_gravity`, which is from the recipe, and so does not depend on how the mash went.) |
 | measured_original_gravity |  | [Measurement::Gravity](./Measurement.md#gravity) |  | Actual (measured) original (post-boil, pre-fermentation) specific gravity, after adding any top-up water |
 | measured_post_boil_volume |  | [Measurement::Volume](./Measurement.md#volume) |  | Actual (measured) volume of wort in kettle after boil |
 | expected_top_up_pre_fermentation |  | [Measurement::Volume](./Measurement.md#volume) | 1.3.0 | Expected (planned) volume of water added after the boil and before fermentation.  It is included in the volume into the fermentation vessel, but not in the post-boil volume (which is what is in the kettle).  If absent, no top-up water was planned at this stage. |
@@ -198,11 +198,11 @@ Record of a "brewday", ie of an individual brew of a recipe.  Note that:<br> •
 | measured_final_volume |  | [Measurement::Volume](./Measurement.md#volume) |  | Actual (measured) final (post-fermentation) volume |
 | computed_alcohol_by_volume |  | [Measurement::PercentageSimple](./Measurement.md#percentagesimple) |  | Actual alcohol by volume based on "original" and "final" gravity readings |
 | computed_attenuation |  | [Measurement::PercentageNoMax](./Measurement.md#percentagenomax) |  | Actual attenuation based on gravity readings |
-| computed_efficiency |  | [Measurement::PercentageNoMax](./Measurement.md#percentagenomax) |  | Actual brewhouse (ie overall) efficiency based on gravity readings.  (This can be more than 100% if, eg, there is an error in measuring gravity or volume.) |
-| computed_pre_boil_efficiency |  | [Measurement::PercentageNoMax](./Measurement.md#percentagenomax) |  | Actual pre-boil (aka "into boil kettle") efficiency, measuring the percentage of total available sugars that made it into the kettle.  (As with `computed_efficiency`, this can be more than 100%.) |
+| computed_efficiency |  | [Measurement::PercentageNoMax](./Measurement.md#percentagenomax) |  | Actual brewhouse efficiency based on gravity readings.  See `efficiency/brewhouse` in the recipe for the definition.  In particular, sugar from extracts etc is excluded.  (Before version 1.3.0, this was not clear, and it was typically included.)  A value of 0 means that the efficiency is not known, or that it isn't meaningful because most or all of the sugar comes from extracts etc.  (This can be more than 100% if, eg, there is an error in measuring gravity or volume.) |
+| computed_pre_boil_efficiency |  | [Measurement::PercentageNoMax](./Measurement.md#percentagenomax) |  | Actual grain to kettle efficiency (also often called mash efficiency), ie the percentage of the grain's potential sugar that is in the kettle at the start of the boil.  This is the same as brewhouse efficiency, except that it doesn't include what gets left behind in the kettle.  (As with `computed_efficiency`, sugar from extracts etc is excluded, 0 means "not known" or "not meaningful", and the value can be more than 100%.) |
 
 
 
 ---
 
-Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-31 at 10:17:30+0100.
+Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-31 at 19:00:25+0100.
