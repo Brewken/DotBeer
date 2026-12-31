@@ -36,4 +36,4 @@ A recipe refers to (up to) two water profiles: the brewer's starting water (`wat
 
 ---
 
-Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-28 at 16:15:44+0100.
+Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-31 at 03:18:39+0100.
