@@ -14,6 +14,7 @@ Collects the attributes of a microbial culture such as a yeast.
 | producer |  | string |  | The lab or company that produced the culture. |
 | product_id |  | string |  | Producer’s product code or number for this item. |
 | packet_size |  | [Measurement::Mass](./Measurement.md#mass) or [Measurement::Volume](./Measurement.md#volume) | 1.3.0 | The amount of the culture in one packet (eg sachet, pouch, vial or smack pack) as supplied, measured by mass (eg 11.5 g for a typical dry yeast sachet) or by volume (typical for liquid cultures).  This is what one packet means wherever an amount of this culture is measured by `count` -- eg in a recipe addition or a stock purchase -- so a program can use it to convert between packets and mass or volume.  If absent, the packet size is not known. |
+| cells_per_packet_billions |  | `0 <= x ` | 1.3.0 | The number of viable cells, in billions, in one packet of the culture as supplied -- ie at the time it was packaged.  (If the producer only gives a minimum, use that.)  This number declines as the culture ages, so a program working out how many packets are needed should allow for the proportion of cells that are still alive.  Eg if a recipe needs 250 billion viable cells, and this field is 100, then that is 3 packets if the culture is fresh, but 4 if only 80% of the cells are still alive.  This field can be present without `packet_size` and vice versa.  If absent, the number of cells is not known. |
 | temperature_range |  | [Measurement::RangeOfTemperature](./Measurement.md#rangeoftemperature) |  | The recommended temperature range of fermentation by the culture producer. |
 | alcohol_tolerance |  | [Measurement::PercentageSimple](./Measurement.md#percentagesimple) |  | The recommended limit of abv by the culture producer before attenuation stops.<br /><br />This field is normally only meaningful for yeasts (not bacteria). |
 | flocculation |  | Enum:<br>&nbsp;∙ `very low`<br>&nbsp;∙ `low`<br>&nbsp;∙ `medium low`<br>&nbsp;∙ `medium`<br>&nbsp;∙ `medium high`<br>&nbsp;∙ `high`<br>&nbsp;∙ `very high` |  | Flocculation refers to the ability of yeast to aggregate to form large flocs which drop out of suspension.<br /><br />This field is normally only meaningful for yeasts (not bacteria). |
@@ -61,4 +62,4 @@ Note that `neutral` being `true` implies all the other `producing_xxx_toxin` pro
 
 ---
 
-Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-31 at 19:00:25+0100.
+Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2027-01-01 at 10:02:47+0100.

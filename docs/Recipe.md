@@ -96,7 +96,7 @@ Collects the attributes of each culture ingredient for use in a recipe.  (Unlike
 | amount | ✅ | [Culture::CultureAmount](./Culture.md#cultureamount) | The quantity pitched: by volume for a liquid culture, by mass for a dry one, or by count for whole packets. |
 | attenuation |  | [Measurement::PercentageNoMax](./Measurement.md#percentagenomax) | The expected, or measured apparent attenuation for a given culture in a given recipe.  In comparison to attenuation range, this is a single value.  (It can be more than 100% -- see `apparent_attenuation` on Recipe.) |
 | times_cultured |  | `0 <= x ` | How many times this culture has been harvested and reused; 0 for fresh product from the producer. |
-| cell_count_billions |  | `0 <= x ` | The number of viable cells pitched, in billions. |
+| cell_count_billions |  | `0 <= x ` | The total number of viable cells pitched, in billions, by this addition, whether directly from packets or from a starter.  This is not the number of cells per packet, which is `cells_per_packet_billions` on the culture.  Since this is the number of cells that are alive when pitched, it should not be adjusted for the age of the culture. |
 
 ## FermentableRecipeAddition
 
@@ -205,4 +205,4 @@ Record of a "brewday", ie of an individual brew of a recipe.  Note that:<br> •
 
 ---
 
-Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2026-12-31 at 19:00:25+0100.
+Documentation generated from the [dotBeer schema](https://github.com/Brewken/DotBeer/tree/main/schema) (v1.3.0) on 2027-01-01 at 10:02:47+0100.
